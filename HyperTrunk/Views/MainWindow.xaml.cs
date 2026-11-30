@@ -20,6 +20,14 @@ namespace HyperTrunk.Views
         {
             InitializeComponent();
 
+            // Sur les petits écrans (vieux portables en 1366x768, ou mise à l'échelle
+            // Windows à 125 %+), la taille par défaut peut dépasser la zone utile :
+            // on la réduit à l'espace disponible (hors barre des tâches) pour que la
+            // fenêtre tienne entièrement à l'écran au démarrage.
+            var workArea = SystemParameters.WorkArea;
+            if (Height > workArea.Height) Height = workArea.Height;
+            if (Width > workArea.Width) Width = workArea.Width;
+
             _viewModel = viewModel;
             _groupsProvider = groupsProvider;
             DataContext = _viewModel;
