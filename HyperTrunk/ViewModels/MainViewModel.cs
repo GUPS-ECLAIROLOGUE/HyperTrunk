@@ -17,6 +17,7 @@ namespace HyperTrunk.ViewModels
         private readonly IHyperVService _hyperV;
         private readonly ILuminexGroupsProvider _groupsProvider;
         private readonly ILogger _logger;
+        private readonly IUpdateChecker? _updateChecker;
 
         public ObservableCollection<PhysicalAdapterInfo> Adapters { get; } = new();
         public ObservableCollection<VlanItemViewModel> Vlans { get; } = new();
@@ -67,6 +68,20 @@ namespace HyperTrunk.ViewModels
             private set => SetProperty(ref _isHyperVAvailable, value);
         }
 
+        // Renseigné si une release plus récente existe sur GitHub : affiche le bandeau.
+        private ReleaseInfo? _newRelease;
+        public ReleaseInfo? NewRelease
+        {
+            get => _newRelease;
+            private set
+            {
+                if (SetProperty(ref _newRelease, value))
+                    OnPropertyChanged(nameof(IsUpdateAvailable));
+            }
+        }
+
+        public bool IsUpdateAvailable => NewRelease is not null;
+
         public ICommand LoadAdaptersCommand { get; }
         public ICommand LoadVlansCommand { get; }
         public ICommand CreateSwitchCommand { get; }
@@ -80,11 +95,13 @@ namespace HyperTrunk.ViewModels
         public event EventHandler<VlanItemViewModel>? RequestEditVlanDialog;
         public event EventHandler<string>? RequestShowError;
 
-        public MainViewModel(IHyperVService hyperV, ILuminexGroupsProvider groupsProvider, ILogger logger)
+        public MainViewModel(IHyperVService hyperV, ILuminexGroupsProvider groupsProvider, ILogger logger,
+            IUpdateChecker? updateChecker = null)
         {
             _hyperV = hyperV;
             _groupsProvider = groupsProvider;
             _logger = logger;
+            _updateChecker = updateChecker;
             _logger.EntryLogged += OnLogEntryLogged;
 
             LoadAdaptersCommand = new AsyncRelayCommand(LoadAdaptersAsync, () => !IsBusy);
@@ -115,6 +132,10 @@ namespace HyperTrunk.ViewModels
 
         public async Task InitializeAsync()
         {
+            // Lancée sans attendre : la vérification ne doit jamais retarder le chargement
+            // des cartes ni bloquer quoi que ce soit si GitHub est injoignable.
+            _ = CheckForUpdateAsync();
+
             IsAdmin = AdminCheck.IsRunningAsAdministrator();
             if (!IsAdmin)
             {
@@ -145,6 +166,17 @@ namespace HyperTrunk.ViewModels
 
             await LoadAdaptersCoreAsyncSafe();
             await LoadVlansCoreAsyncSafe();
+        }
+
+        internal async Task CheckForUpdateAsync()
+        {
+            if (_updateChecker is null) return;
+
+            var release = await _updateChecker.GetNewerReleaseAsync();
+            if (release is null) return;
+
+            NewRelease = release;
+            _logger.Log(LogLevel.Info, $"A new version of HyperTrunk is available: {release.Tag} ({release.Url})");
         }
 
         // "internal" (plutôt que "private") pour que HyperTrunk.Tests puisse appeler

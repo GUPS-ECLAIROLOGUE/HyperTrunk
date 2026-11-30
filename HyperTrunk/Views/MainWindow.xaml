@@ -10,6 +10,7 @@
     <Grid Margin="20">
 
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="220"/>
             <RowDefinition Height="220"/>
             <RowDefinition Height="*"/>
@@ -17,10 +18,29 @@
         </Grid.RowDefinitions>
 
         <!-- ===================== -->
+        <!-- NOUVELLE VERSION      -->
+        <!-- ===================== -->
+
+        <!-- Simple lien vers les releases GitHub : rien n'est téléchargé ni installé par
+             l'application. Masqué tant qu'aucune version plus récente n'a été trouvée. -->
+        <TextBlock Grid.Row="0"
+                   FontSize="12"
+                   Margin="0,0,0,6"
+                   Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Run Text="A new version of HyperTrunk is available:"/>
+            <Run Text="{Binding NewRelease.Tag, Mode=OneWay}" FontWeight="Bold"/>
+            <Run Text=" "/>
+            <Hyperlink NavigateUri="https://github.com/GUPS-ECLAIROLOGUE/HyperTrunk/releases"
+                       RequestNavigate="Hyperlink_RequestNavigate">
+                Download
+            </Hyperlink>
+        </TextBlock>
+
+        <!-- ===================== -->
         <!-- CARTES RÉSEAU         -->
         <!-- ===================== -->
 
-        <Border Grid.Row="0"
+        <Border Grid.Row="1"
                 BorderBrush="Gray"
                 BorderThickness="1"
                 CornerRadius="4"
@@ -138,7 +158,7 @@
         <!-- VLANs                 -->
         <!-- ===================== -->
 
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
                 BorderBrush="Gray"
                 BorderThickness="1"
                 CornerRadius="4"
@@ -219,7 +239,7 @@
         <!-- CONSOLE               -->
         <!-- ===================== -->
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 BorderBrush="Gray"
                 BorderThickness="1"
                 CornerRadius="4"
@@ -298,7 +318,7 @@
         <!-- INDICATEUR "EN COURS" -->
         <!-- ===================== -->
 
-        <StackPanel Grid.Row="3"
+        <StackPanel Grid.Row="4"
                     Orientation="Horizontal"
                     VerticalAlignment="Center"
                     Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -311,7 +331,7 @@
 
         </StackPanel>
 
-        <TextBlock Grid.Row="3"
+        <TextBlock Grid.Row="4"
                    HorizontalAlignment="Right"
                    VerticalAlignment="Center"
                    Foreground="Gray"
@@ -327,7 +347,7 @@
         <!-- VOILE ADMIN           -->
         <!-- ===================== -->
 
-        <Grid Grid.RowSpan="4"
+        <Grid Grid.RowSpan="5"
               Background="#80000000"
               Visibility="{Binding IsAdmin, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
               Panel.ZIndex="99">
@@ -366,7 +386,7 @@
         <!-- ===================== -->
         <!-- VOILE HYPER-V         -->
         <!-- ===================== -->
-        <Grid Grid.RowSpan="4"
+        <Grid Grid.RowSpan="5"
               Background="#80000000"
               Visibility="{Binding IsHyperVAvailable, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
               Panel.ZIndex="99">

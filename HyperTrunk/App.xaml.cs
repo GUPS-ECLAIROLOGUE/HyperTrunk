@@ -22,7 +22,7 @@ namespace HyperTrunk
             _logger = new FileLogger();
             var groupsProvider = new LuminexGroupsProvider(_logger);
             var hyperVService = new HyperVService(_logger);
-            var mainViewModel = new MainViewModel(hyperVService, groupsProvider, _logger);
+            var mainViewModel = new MainViewModel(hyperVService, groupsProvider, _logger, new UpdateChecker());
 
             var window = new MainWindow(mainViewModel, groupsProvider);
             window.Show();
