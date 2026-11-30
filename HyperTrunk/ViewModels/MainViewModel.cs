@@ -241,7 +241,7 @@ namespace HyperTrunk.ViewModels
             ? null
             : VSwitchNaming.ForAdapter(SelectedAdapter.Name);
 
-        public Task CreateVlanFromDialogAsync(string vlanName, int vlanId, string ipAddress, string subnetMask)
+        public Task CreateVlanFromDialogAsync(string vlanName, int vlanId, bool isUntagged, string ipAddress, string subnetMask)
         {
             return RunBusyAsync("Adding VLAN...", async () =>
             {
@@ -253,7 +253,7 @@ namespace HyperTrunk.ViewModels
                 // chargement.
                 try
                 {
-                    await _hyperV.CreateVlanAsync(switchName, vlanName, vlanId);
+                    await _hyperV.CreateVlanAsync(switchName, vlanName, vlanId, isUntagged);
 
                     // removeExisting: false - l'adaptateur vient d'être créé, il n'a jamais
                     // eu d'IP ; tenter d'en supprimer une n'aurait fait que journaliser une
@@ -315,7 +315,9 @@ namespace HyperTrunk.ViewModels
             Vlans.Clear();
             foreach (var v in vlans)
             {
-                string color = groups.FirstOrDefault(g => g.VlanId == v.VlanId)?.ColorHex ?? "#444444";
+                var group = groups.FirstOrDefault(g => g.VlanId == v.VlanId && g.IsUntagged == v.IsUntagged)
+                    ?? groups.FirstOrDefault(g => g.VlanId == v.VlanId);
+                string color = group?.ColorHex ?? "#444444";
                 Vlans.Add(new VlanItemViewModel(v, color));
             }
         }

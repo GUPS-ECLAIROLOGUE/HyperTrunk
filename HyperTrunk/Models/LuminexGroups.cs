@@ -9,6 +9,15 @@ namespace HyperTrunk.Models
         public int VlanId { get; set; }                       // Ex: 200
         public string ColorHex { get; set; } = "#444444";     // Ex: "#C62828"
 
+        // true = VLAN créé en mode Untagged, false = taggé (mode Access). Absent du JSON
+        // (null) = comportement historique : seul le VLAN 1 est untagged. Ça garde
+        // compatibles les luminex-groups.json écrits avant l'ajout de ce champ.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? Untagged { get; set; }
+
+        [JsonIgnore]
+        public bool IsUntagged => Untagged ?? VlanId == 1;
+
         // Texte affiché dans le ComboBox de la popup - calculé, pas stocké dans le JSON
         [JsonIgnore]
         public string Display => $"{Name}  —  VLAN {VlanId}";
@@ -18,7 +27,8 @@ namespace HyperTrunk.Models
     {
         public static readonly List<LuminexGroup> All = new List<LuminexGroup>
         {
-            new LuminexGroup { Name = "Manage (Untagged)", VlanId = 1,  ColorHex = "#325197" },
+            new LuminexGroup { Name = "Manage (Untagged)", VlanId = 1,  ColorHex = "#325197", Untagged = true },
+            new LuminexGroup { Name = "Manage (Tagged)",   VlanId = 1,  ColorHex = "#325197", Untagged = false },
             new LuminexGroup { Name = "Group02", VlanId = 200,  ColorHex = "#E80000" },
             new LuminexGroup { Name = "Group03", VlanId = 300,  ColorHex = "#32CD32" },
             new LuminexGroup { Name = "Group04", VlanId = 400,  ColorHex = "#00E8E8" },

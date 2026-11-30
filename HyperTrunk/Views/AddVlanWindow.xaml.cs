@@ -11,6 +11,7 @@ namespace HyperTrunk.Views
 
         public string VlanName => _viewModel.ResultVlanName;
         public int VlanId => _viewModel.ResultVlanId;
+        public bool IsUntagged => _viewModel.ResultIsUntagged;
         public string VlanColorHex => _viewModel.ResultColorHex;
         public string IpAddress => _viewModel.ResultIpAddress;
         public string SubnetMask => _viewModel.ResultSubnetMask;

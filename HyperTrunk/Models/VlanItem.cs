@@ -7,6 +7,7 @@
     {
         public string Name { get; set; } = string.Empty;
         public int VlanId { get; set; }
+        public bool IsUntagged { get; set; }
         public string IpAddress { get; set; } = string.Empty;
         public string SubnetMask { get; set; } = string.Empty;
     }

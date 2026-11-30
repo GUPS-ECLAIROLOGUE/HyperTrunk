@@ -75,5 +75,53 @@ namespace HyperTrunk.Tests
 
             Assert.Equal(LuminexGroups.All.Count, groups.Count);
         }
+
+        [Fact]
+        public void GetGroups_LegacyFileWithoutUntaggedField_AddsTaggedVlan1AndRewritesFile()
+        {
+            File.WriteAllText(_configPath,
+                """
+                [
+                  { "Name": "Manage (Untagged)", "VlanId": 1, "ColorHex": "#325197" },
+                  { "Name": "Audio Dante", "VlanId": 210, "ColorHex": "#00AA55" }
+                ]
+                """);
+
+            var groups = new LuminexGroupsProvider(new FakeLogger()).GetGroups();
+
+            Assert.Equal(3, groups.Count);
+            Assert.True(groups[0].IsUntagged);
+            Assert.Equal("Manage (Tagged)", groups[1].Name);
+            Assert.Equal(1, groups[1].VlanId);
+            Assert.False(groups[1].IsUntagged);
+            Assert.Equal("#325197", groups[1].ColorHex);
+            Assert.Equal("Audio Dante", groups[2].Name);
+
+            // Le fichier réécrit ne doit plus déclencher la migration au prochain lancement.
+            var reloaded = new LuminexGroupsProvider(new FakeLogger()).GetGroups();
+            Assert.Equal(3, reloaded.Count);
+        }
+
+        [Fact]
+        public void GetGroups_FileWithExplicitUntaggedField_IsNotMigrated()
+        {
+            File.WriteAllText(_configPath,
+                """[ { "Name": "Manage", "VlanId": 1, "ColorHex": "#325197", "Untagged": true } ]""");
+
+            var groups = new LuminexGroupsProvider(new FakeLogger()).GetGroups();
+
+            Assert.Single(groups);
+        }
+
+        [Fact]
+        public void GetGroups_FileWithoutVlan1_IsNotMigrated()
+        {
+            File.WriteAllText(_configPath,
+                """[ { "Name": "Custom", "VlanId": 42, "ColorHex": "#123456" } ]""");
+
+            var groups = new LuminexGroupsProvider(new FakeLogger()).GetGroups();
+
+            Assert.Single(groups);
+        }
     }
 }

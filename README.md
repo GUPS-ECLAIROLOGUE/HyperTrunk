@@ -23,7 +23,7 @@ Everything HyperTrunk does relies on standard Hyper-V PowerShell commands (`New-
 - Creates or removes a Hyper-V external vSwitch on an adapter in one click (one HyperTrunk vSwitch at a time)
 - Adds a VLAN by picking a Luminex group: the VLAN ID and color are filled in automatically
 - Optionally assigns a static IPv4 address and subnet mask to each VLAN
-- Group 1 ("Manage") is created untagged, the other groups are tagged (access mode)
+- VLAN 1 ("Manage") can be created untagged or tagged, the other groups are tagged (access mode)
 - Customizable group list (names, VLAN IDs, colors) through a JSON file
 - Built-in console showing every PowerShell command and its output, with a Copy button
 - Log files for troubleshooting
@@ -65,11 +65,14 @@ On first launch, HyperTrunk writes a `luminex-groups.json` file next to `HyperTr
 
 ```json
 [
-  { "Name": "Manage (Untagged)", "VlanId": 1,   "ColorHex": "#325197" },
+  { "Name": "Manage (Untagged)", "VlanId": 1,   "ColorHex": "#325197", "Untagged": true },
+  { "Name": "Manage (Tagged)",   "VlanId": 1,   "ColorHex": "#325197", "Untagged": false },
   { "Name": "Group02",           "VlanId": 200, "ColorHex": "#E80000" },
   { "Name": "Audio Dante",       "VlanId": 210, "ColorHex": "#00AA55" }
 ]
 ```
+
+`Untagged` is optional: when it is missing, only VLAN 1 is created untagged. Files written by older versions (a single VLAN 1 entry, no `Untagged` field) are updated automatically on launch with a "Manage (Tagged)" entry; your other groups are left unchanged.
 
 If the file is invalid or empty, HyperTrunk falls back to the default groups and writes a warning to the console.
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HyperTrunk.Models;
 using HyperTrunk.Tests.Fakes;
 using HyperTrunk.ViewModels;
@@ -84,6 +85,37 @@ namespace HyperTrunk.Tests
             Assert.Equal(200, vm.SelectedGroup!.VlanId);
             Assert.NotNull(vm.SelectedMask);
             Assert.Equal("255.255.255.0", vm.SelectedMask!.Mask);
+        }
+
+        [Fact]
+        public void Create_TaggedVlan1Group_ReturnsTaggedResult()
+        {
+            var vm = new AddVlanViewModel(new FakeLuminexGroupsProvider());
+            vm.VlanName = "Manage";
+            vm.SelectedGroup = vm.Groups.First(g => g.VlanId == 1 && !g.IsUntagged);
+
+            vm.CreateCommand.Execute(null);
+
+            Assert.Equal(1, vm.ResultVlanId);
+            Assert.False(vm.ResultIsUntagged);
+        }
+
+        [Fact]
+        public void ExistingTaggedVlan1_PreselectsTaggedGroup()
+        {
+            var existing = new VlanItem { Name = "Manage", VlanId = 1, IsUntagged = false };
+            var vm = new AddVlanViewModel(new FakeLuminexGroupsProvider(), existing);
+
+            Assert.NotNull(vm.SelectedGroup);
+            Assert.False(vm.SelectedGroup!.IsUntagged);
+        }
+
+        [Fact]
+        public void LegacyGroupWithoutUntaggedField_Vlan1IsUntagged()
+        {
+            // luminex-groups.json écrit avant l'ajout du champ "Untagged".
+            Assert.True(new LuminexGroup { VlanId = 1 }.IsUntagged);
+            Assert.False(new LuminexGroup { VlanId = 200 }.IsUntagged);
         }
     }
 }

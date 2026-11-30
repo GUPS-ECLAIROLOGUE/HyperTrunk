@@ -52,11 +52,11 @@ namespace HyperTrunk.Tests.Fakes
             return Task.FromResult((IReadOnlyList<VlanItem>)Vlans);
         }
 
-        public Task CreateVlanAsync(string switchName, string vlanName, int vlanId, CancellationToken ct = default)
+        public Task CreateVlanAsync(string switchName, string vlanName, int vlanId, bool untagged, CancellationToken ct = default)
         {
             CreateVlanCallCount++;
             ThrowIfConfigured();
-            Vlans.Add(new VlanItem { Name = vlanName, VlanId = vlanId });
+            Vlans.Add(new VlanItem { Name = vlanName, VlanId = vlanId, IsUntagged = untagged });
             return Task.CompletedTask;
         }
 

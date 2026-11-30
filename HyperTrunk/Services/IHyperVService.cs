@@ -22,7 +22,8 @@ namespace HyperTrunk.Services
 
         Task<IReadOnlyList<VlanItem>> GetVlansAsync(CancellationToken ct = default);
 
-        Task CreateVlanAsync(string switchName, string vlanName, int vlanId, CancellationToken ct = default);
+        // untagged : true = mode Untagged (vlanId ignoré par Hyper-V), false = mode Access taggé.
+        Task CreateVlanAsync(string switchName, string vlanName, int vlanId, bool untagged, CancellationToken ct = default);
 
         Task DeleteVlanAsync(string vlanName, CancellationToken ct = default);
 

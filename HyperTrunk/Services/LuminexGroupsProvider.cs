@@ -53,6 +53,11 @@ namespace HyperTrunk.Services
                 }
                 else
                 {
+                    if (TryAddTaggedVlan1(groups))
+                    {
+                        _logger.Log(LogLevel.Info, $"{ConfigFileName}: added the \"Manage (Tagged)\" group (VLAN 1 tagged).");
+                        TryWriteGroups(path, groups);
+                    }
                     _cached = groups;
                 }
             }
@@ -65,17 +70,42 @@ namespace HyperTrunk.Services
             return _cached;
         }
 
-        private static void TryWriteDefaults(string path)
+        // Migration des fichiers écrits avant l'ajout du champ "Untagged" : ils n'ont qu'une
+        // entrée VLAN 1 (untagged implicite) et l'utilisateur ne verrait jamais l'option
+        // VLAN 1 taggé. On rend l'entrée existante explicitement untagged et on insère juste
+        // après une copie taggée - le reste du fichier (groupes perso) n'est pas touché.
+        // Ne fait rien si le fichier a déjà un VLAN 1 taggé ou un champ Untagged explicite.
+        private static bool TryAddTaggedVlan1(List<LuminexGroup> groups)
+        {
+            int legacyIndex = groups.FindIndex(g => g.VlanId == 1 && g.Untagged is null);
+            if (legacyIndex < 0) return false;
+            if (groups.Exists(g => g.VlanId == 1 && !g.IsUntagged)) return false;
+
+            var legacy = groups[legacyIndex];
+            legacy.Untagged = true;
+            groups.Insert(legacyIndex + 1, new LuminexGroup
+            {
+                Name = "Manage (Tagged)",
+                VlanId = 1,
+                ColorHex = legacy.ColorHex,
+                Untagged = false
+            });
+            return true;
+        }
+
+        private static void TryWriteDefaults(string path) => TryWriteGroups(path, LuminexGroups.All);
+
+        private static void TryWriteGroups(string path, IReadOnlyList<LuminexGroup> groups)
         {
             try
             {
-                string json = JsonSerializer.Serialize(LuminexGroups.All, new JsonSerializerOptions { WriteIndented = true });
+                string json = JsonSerializer.Serialize(groups, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(path, json);
             }
             catch
             {
-                // Si on ne peut pas écrire le fichier de démarrage, les valeurs par défaut
-                // en mémoire restent utilisées - ce n'est pas bloquant.
+                // Si on ne peut pas écrire le fichier, la liste en mémoire reste utilisée
+                // - ce n'est pas bloquant.
             }
         }
     }

@@ -45,7 +45,9 @@ namespace HyperTrunk.ViewModels
             }
         }
 
-        public string VlanIdText => SelectedGroup is null ? string.Empty : SelectedGroup.VlanId.ToString();
+        public string VlanIdText => SelectedGroup is null
+            ? string.Empty
+            : SelectedGroup.VlanId + (SelectedGroup.IsUntagged ? " (untagged)" : " (tagged)");
 
         public string IpAddress
         {
@@ -71,6 +73,7 @@ namespace HyperTrunk.ViewModels
         // Résultat exposé une fois la validation réussie (lu par la fenêtre appelante).
         public string ResultVlanName { get; private set; } = string.Empty;
         public int ResultVlanId { get; private set; }
+        public bool ResultIsUntagged { get; private set; }
         public string ResultColorHex { get; private set; } = string.Empty;
         public string ResultIpAddress { get; private set; } = string.Empty;
         public string ResultSubnetMask { get; private set; } = string.Empty;
@@ -90,7 +93,8 @@ namespace HyperTrunk.ViewModels
             {
                 VlanName = existing.Name;
                 IpAddress = existing.IpAddress;
-                SelectedGroup = Groups.FirstOrDefault(g => g.VlanId == existing.VlanId);
+                SelectedGroup = Groups.FirstOrDefault(g => g.VlanId == existing.VlanId && g.IsUntagged == existing.IsUntagged)
+                    ?? Groups.FirstOrDefault(g => g.VlanId == existing.VlanId);
                 SelectedMask = MaskOptions.FirstOrDefault(m => m.Mask == existing.SubnetMask);
             }
         }
@@ -119,6 +123,7 @@ namespace HyperTrunk.ViewModels
 
             ResultVlanName = VlanName.Trim();
             ResultVlanId = SelectedGroup.VlanId;
+            ResultIsUntagged = SelectedGroup.IsUntagged;
             ResultColorHex = SelectedGroup.ColorHex;
             ResultIpAddress = IpAddress.Trim();
             ResultSubnetMask = SelectedMask?.Mask ?? string.Empty;

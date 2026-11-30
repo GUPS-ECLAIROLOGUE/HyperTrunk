@@ -11,6 +11,7 @@ namespace HyperTrunk.ViewModels
 
         public string Name { get; }
         public int VlanId { get; }
+        public bool IsUntagged { get; }
         public string ColorHex { get; }
 
         public string IpAddress
@@ -33,14 +34,17 @@ namespace HyperTrunk.ViewModels
             }
         }
 
+        private string VlanIdLabel => IsUntagged ? $"VLAN ID {VlanId} (untagged)" : $"VLAN ID {VlanId}";
+
         public string Display => string.IsNullOrWhiteSpace(IpAddress)
-            ? $"{Name}  |  VLAN ID {VlanId}  |  No IP"
-            : $"{Name}  |  VLAN ID {VlanId}  |  {IpAddress} / {SubnetMask}";
+            ? $"{Name}  |  {VlanIdLabel}  |  No IP"
+            : $"{Name}  |  {VlanIdLabel}  |  {IpAddress} / {SubnetMask}";
 
         public VlanItemViewModel(VlanItem item, string colorHex)
         {
             Name = item.Name;
             VlanId = item.VlanId;
+            IsUntagged = item.IsUntagged;
             ColorHex = colorHex;
             _ipAddress = item.IpAddress;
             _subnetMask = item.SubnetMask;

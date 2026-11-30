@@ -66,7 +66,7 @@ namespace HyperTrunk.Views
             var dialog = new AddVlanWindow(_groupsProvider) { Owner = this };
             if (dialog.ShowDialog() == true)
             {
-                await _viewModel.CreateVlanFromDialogAsync(dialog.VlanName, dialog.VlanId, dialog.IpAddress, dialog.SubnetMask);
+                await _viewModel.CreateVlanFromDialogAsync(dialog.VlanName, dialog.VlanId, dialog.IsUntagged, dialog.IpAddress, dialog.SubnetMask);
             }
         }
 
@@ -76,6 +76,7 @@ namespace HyperTrunk.Views
             {
                 Name = vlan.Name,
                 VlanId = vlan.VlanId,
+                IsUntagged = vlan.IsUntagged,
                 IpAddress = vlan.IpAddress,
                 SubnetMask = vlan.SubnetMask
             };

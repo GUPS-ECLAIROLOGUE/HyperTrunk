@@ -230,12 +230,14 @@ namespace HyperTrunk.Services
                 }
 
                 int vlanId;
-                if (string.Equals(operationMode, "Untagged", StringComparison.OrdinalIgnoreCase))
+                bool isUntagged = string.Equals(operationMode, "Untagged", StringComparison.OrdinalIgnoreCase);
+                if (isUntagged)
                 {
-                    // Le VLAN 1 (management) est créé en mode "Untagged" par CreateVlanAsync,
-                    // pas "Access" - AccessVlanId y vaut toujours 0 dans ce mode, ce qui le
-                    // ferait disparaître de la liste si on se basait dessus comme pour les
-                    // autres VLANs.
+                    // Le VLAN 1 untagged (management) est créé en mode "Untagged" par
+                    // CreateVlanAsync, pas "Access" - AccessVlanId y vaut toujours 0 dans ce
+                    // mode, ce qui le ferait disparaître de la liste si on se basait dessus
+                    // comme pour les autres VLANs. (Le VLAN 1 taggé, lui, est en mode Access
+                    // avec AccessVlanId = 1 et passe par la branche normale.)
                     vlanId = 1;
                 }
                 else
@@ -255,13 +257,13 @@ namespace HyperTrunk.Services
                         mask = IpUtils.PrefixLengthToMask(prefix);
                 }
 
-                result.Add(new VlanItem { Name = name!, VlanId = vlanId, IpAddress = ip, SubnetMask = mask });
+                result.Add(new VlanItem { Name = name!, VlanId = vlanId, IsUntagged = isUntagged, IpAddress = ip, SubnetMask = mask });
             }
 
             return result.OrderBy(v => v.VlanId).ToList();
         }
 
-        public async Task CreateVlanAsync(string switchName, string vlanName, int vlanId, CancellationToken ct = default)
+        public async Task CreateVlanAsync(string switchName, string vlanName, int vlanId, bool untagged, CancellationToken ct = default)
         {
             await ExecuteAsync(ps => ps.AddCommand("Add-VMNetworkAdapter")
                     .AddParameter("ManagementOS", true)
@@ -269,7 +271,7 @@ namespace HyperTrunk.Services
                     .AddParameter("SwitchName", switchName),
                 WriteTimeout, ct).ConfigureAwait(false);
 
-            if (vlanId == 1)
+            if (untagged)
             {
                 await ExecuteAsync(ps => ps.AddCommand("Set-VMNetworkAdapterVlan")
                         .AddParameter("ManagementOS", true)
